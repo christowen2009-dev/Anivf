@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniVF — Anime en Français</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07070f;
+  --bg2: #0e0d1a;
+  --surface: #141320;
+  --surface2: #1c1b2e;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #ff3c6e;
+  --accent2: #ff6b3c;
+  --blue: #3c8eff;
+  --gold: #ffd166;
+  --green: #06d6a0;
+  --text: #eceaf8;
+  --muted: #6e6b8a;
+  --glow: rgba(255,60,110,0.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* GRAIN */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.45;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.05'/%3E%3C/svg%3E")}
+
+/* ══ TOPBAR ══ */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:500;height:60px;display:flex;align-items:center;gap:1.5rem;padding:0 1.5rem;
+background:rgba(7,7,15,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{font-family:'Zen Dots',cursive;font-size:1.35rem;color:var(--text);letter-spacing:.02em;white-space:nowrap;cursor:pointer}
+.logo span{color:var(--accent)}
+.logo sub{font-size:.55rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-left:2px}
+
+.nav-tabs{display:flex;gap:4px;margin-left:auto}
+.nav-tab{background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.8rem;
+font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.4rem .85rem;border-radius:6px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.nav-tab:hover,.nav-tab.active{background:var(--surface2);color:var(--text)}
+.nav-tab.active{color:var(--accent)}
+
+.topbar-search{position:relative}
+.topbar-search input{background:var(--surface);border:1px solid var(--border);color:var(--text);
+padding:.42rem .9rem .42rem 2.2rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.83rem;
+width:200px;outline:none;transition:border-color .2s,width .3s}
+.topbar-search input:focus{border-color:var(--accent);width:260px}
+.topbar-search svg{position:absolute;left:7px;top:50%;transform:translateY(-50%);
+width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:2;pointer-events:none}
+
+.fav-btn-top{background:var(--surface);border:1px solid var(--border);color:var(--muted);
+padding:.4rem .75rem;border-radius:8px;cursor:pointer;font-size:.78rem;display:flex;align-items:center;gap:5px;
+font-family:'DM Sans',sans-serif;font-weight:600;transition:all .2s;white-space:nowrap}
+.fav-btn-top:hover{border-color:var(--accent);color:var(--accent)}
+.fav-count{background:var(--accent);color:#fff;font-size:.65rem;padding:1px 5px;border-radius:10px;min-width:18px;text-align:center}
+
+/* ══ PAGES ══ */
+.page{display:none;padding-top:60px;min-height:100vh}
+.page.active{display:block}
+
+/* ══ HERO ══ */
+.hero{position:relative;height:520px;display:flex;align-items:flex-end;overflow:hidden}
+.hero-bg-img{position:absolute;inset:0;background:linear-gradient(135deg,#07070f 0%,#12071c 50%,#07070f 100%)}
+.hero-bg-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.18;filter:saturate(1.6) blur(1px)}
+.hero-bg-img::after{content:'';position:absolute;inset:0;
+background:linear-gradient(to right,var(--bg) 0%,rgba(7,7,15,.5) 50%,var(--bg) 100%),
+linear-gradient(to top,var(--bg) 0%,transparent 40%)}
+.hero-content{position:relative;z-index:2;padding:3rem 3rem 3.5rem;max-width:600px}
+.hero-eyebrow{display:flex;align-items:center;gap:.6rem;margin-bottom:.9rem}
+.hero-badge{background:var(--accent);color:#fff;font-size:.67rem;font-weight:700;
+letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:3px}
+.hero-tag{color:var(--muted);font-size:.78rem}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:800;
+line-height:.97;color:var(--text);margin-bottom:1rem;letter-spacing:-.01em}
+.hero-title em{color:var(--accent);font-style:normal}
+.hero-desc{font-size:.9rem;color:rgba(236,234,248,.65);line-height:1.65;max-width:430px;margin-bottom:1.8rem}
+.hero-ctas{display:flex;gap:.75rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:.62rem 1.3rem;border-radius:8px;
+font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;border:none;
+text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:0 4px 20px var(--glow)}
+.btn-accent:hover{box-shadow:0 8px 32px rgba(255,60,110,.5)}
+.btn-outline{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--border2)}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 4px 20px rgba(60,142,255,.3)}
+.btn-sm{padding:.38rem .9rem;font-size:.78rem}
+.btn-green{background:var(--green);color:#07070f;font-weight:700}
+
+/* ══ SECTIONS ══ */
+.wrap{padding:0 2rem}
+.section{margin-top:3rem}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.section-title{font-family:'Syne',sans-serif;font-size:1.35rem;font-weight:700;
+display:flex;align-items:center;gap:.6rem}
+.section-title .jp{font-family:'Noto Sans JP',sans-serif;font-size:.75rem;font-weight:300;color:var(--muted)}
+.section-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.see-all{color:var(--muted);font-size:.75rem;text-decoration:none;letter-spacing:.08em;
+text-transform:uppercase;transition:color .2s;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif}
+.see-all:hover{color:var(--accent)}
+
+/* FILTERS */
+.filter-bar{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.fbtn{padding:.35rem .9rem;background:var(--surface);border:1px solid var(--border);
+color:var(--muted);border-radius:100px;font-size:.75rem;cursor:pointer;
+transition:all .2s;font-family:'DM Sans',sans-serif;font-weight:500}
+.fbtn:hover,.fbtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fbtn.active-blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* SORT */
+.sort-bar{display:flex;align-items:center;gap:.75rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.sort-bar label{font-size:.78rem;color:var(--muted)}
+.sort-select{background:var(--surface);border:1px solid var(--border);color:var(--text);
+padding:.3rem .7rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.78rem;outline:none;cursor:pointer}
+
+/* SCROLL ROW */
+.scroll-row{display:flex;gap:1rem;overflow-x:auto;padding-bottom:.75rem;
+scrollbar-width:thin;scrollbar-color:var(--surface2) transparent}
+.scroll-row::-webkit-scrollbar{height:4px}
+.scroll-row::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:2px}
+
+.s-card{flex:0 0 130px;background:var(--surface);border-radius:8px;overflow:hidden;
+cursor:pointer;border:1px solid var(--border);transition:transform .2s,box-shadow .2s;position:relative}
+.s-card:hover{transform:translateY(-5px);box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.s-card img{width:100%;aspect-ratio:2/3;object-fit:cover}
+.s-card-body{padding:.5rem}
+.s-card-title{font-size:.72rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.s-card-score{font-size:.65rem;color:var(--gold)}
+.s-card-badge{position:absolute;top:6px;left:6px;background:var(--accent);
+color:#fff;font-size:.58rem;font-weight:700;padding:2px 6px;border-radius:3px;letter-spacing:.06em}
+
+/* GRID */
+.anime-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1.1rem}
+
+.a-card{background:var(--surface);border-radius:10px;overflow:hidden;cursor:pointer;
+border:1px solid var(--border);transition:transform .25s cubic-bezier(.25,.46,.45,.94),box-shadow .25s;
+position:relative;animation:fadeUp .35s ease both}
+.a-card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 20px 48px rgba(0,0,0,.7),0 0 0 1px rgba(255,60,110,.25)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+.a-card-img{position:relative;aspect-ratio:2/3;overflow:hidden}
+.a-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.a-card:hover .a-card-img img{transform:scale(1.08)}
+
+.a-card-overlay{position:absolute;inset:0;
+background:linear-gradient(to top,rgba(7,7,15,.97) 0%,transparent 55%);
+opacity:0;transition:opacity .3s;display:flex;align-items:center;justify-content:center}
+.a-card:hover .a-card-overlay{opacity:1}
+.a-play{width:44px;height:44px;background:var(--accent);border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+transform:scale(.65);transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+box-shadow:0 0 24px var(--glow)}
+.a-card:hover .a-play{transform:scale(1)}
+.a-play svg{fill:#fff;width:16px;height:16px;margin-left:3px}
+
+.a-score{position:absolute;top:7px;right:7px;background:rgba(7,7,15,.85);
+color:var(--gold);font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:4px}
+.a-vf{position:absolute;top:7px;left:7px;background:var(--accent);
+color:#fff;font-size:.58rem;font-weight:700;letter-spacing:.08em;padding:2px 6px;border-radius:3px}
+.a-fav-star{position:absolute;bottom:7px;right:7px;background:rgba(7,7,15,.8);
+border:none;color:var(--muted);width:26px;height:26px;border-radius:50%;cursor:pointer;
+font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:5}
+.a-fav-star:hover,.a-fav-star.active{color:var(--gold);transform:scale(1.2)}
+
+.a-card-body{padding:.65rem}
+.a-title{font-size:.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);margin-bottom:2px}
+.a-meta{font-size:.68rem;color:var(--muted);display:flex;gap:.3rem}
+.a-meta span+span::before{content:'·';margin-right:.3rem}
+
+/* ══ MODAL ══ */
+.overlay{display:none;position:fixed;inset:0;z-index:600;
+background:rgba(4,4,10,.92);backdrop-filter:blur(14px);
+align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:18px;
+width:100%;max-width:760px;max-height:90vh;overflow-y:auto;position:relative;
+animation:mIn .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes mIn{from{opacity:0;transform:scale(.88) translateY(24px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+.modal-x{position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,.08);
+border:none;color:var(--muted);width:34px;height:34px;border-radius:50%;cursor:pointer;
+font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:2}
+.modal-x:hover{background:var(--accent);color:#fff}
+
+.modal-hero{position:relative;height:240px;overflow:hidden;border-radius:18px 18px 0 0}
+.modal-hero img{width:100%;height:100%;object-fit:cover;object-position:top}
+.modal-hero::after{content:'';position:absolute;inset:0;
+background:linear-gradient(to bottom,transparent 30%,var(--surface) 100%)}
+.modal-hero-title{position:absolute;bottom:1.2rem;left:1.5rem;z-index:2;
+font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;line-height:1;color:#fff}
+.modal-hero-jp{position:absolute;bottom:.5rem;left:1.55rem;z-index:2;
+font-family:'Noto Sans JP',sans-serif;font-size:.78rem;color:rgba(255,255,255,.5)}
+
+.modal-body{display:flex;gap:1.5rem;padding:1.2rem 1.5rem 1.5rem}
+.modal-poster{flex:0 0 120px}
+.modal-poster img{width:100%;border-radius:8px;margin-top:-3.5rem;position:relative;
+box-shadow:0 12px 32px rgba(0,0,0,.6);border:2px solid var(--border2)}
+
+.modal-info{flex:1}
+.modal-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.9rem}
+.tag{padding:3px 9px;background:rgba(255,60,110,.12);border:1px solid rgba(255,60,110,.25);
+color:rgba(236,234,248,.8);border-radius:4px;font-size:.7rem}
+.tag-blue{background:rgba(60,142,255,.12);border-color:rgba(60,142,255,.25)}
+
+.modal-stats{display:flex;gap:1.2rem;margin-bottom:1rem;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-v{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--gold);line-height:1}
+.stat-l{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+
+.modal-synopsis{font-size:.83rem;line-height:1.65;color:rgba(236,234,248,.68);
+margin-bottom:1.2rem;max-height:100px;overflow-y:auto;
+scrollbar-width:thin;scrollbar-color:var(--surface2) transparent}
+
+.modal-platforms{margin-bottom:1.1rem}
+.modal-platforms h4{font-size:.78rem;font-weight:600;color:var(--muted);
+text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6rem}
+.platform-links{display:flex;gap:.5rem;flex-wrap:wrap}
+.plt-btn{display:flex;align-items:center;gap:6px;padding:.38rem .85rem;border-radius:6px;
+font-size:.76rem;font-weight:600;cursor:pointer;border:none;text-decoration:none;transition:all .2s}
+.plt-crunchyroll{background:#f47521;color:#fff}
+.plt-adn{background:#e6002d;color:#fff}
+.plt-netflix{background:#e50914;color:#fff}
+.plt-yt{background:#ff0000;color:#fff}
+.plt-btn:hover{transform:translateY(-1px);filter:brightness(1.15)}
+
+.modal-player{margin-top:1rem}
+.modal-player h4{font-size:.78rem;font-weight:600;color:var(--muted);
+text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6rem}
+.player-wrap{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
+.player-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;
+align-items:center;justify-content:center;gap:.75rem;background:var(--bg2)}
+.player-placeholder svg{width:52px;height:52px;opacity:.3}
+.player-placeholder p{font-size:.82rem;color:var(--muted);text-align:center;max-width:260px;line-height:1.5}
+.search-yt-btn{background:var(--surface2);border:1px solid var(--border2);color:var(--text);
+padding:.45rem 1rem;border-radius:7px;font-size:.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;
+transition:all .2s;display:flex;align-items:center;gap:6px}
+.search-yt-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+.modal-fav-row{display:flex;align-items:center;gap:.75rem;margin-top:1rem}
+
+/* ══ CALENDAR PAGE ══ */
+.cal-wrap{padding:2rem}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+.cal-head h1{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800}
+.days-row{display:grid;grid-template-columns:repeat(7,1fr);gap:.75rem;margin-bottom:2.5rem}
+.day-col{background:var(--surface);border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.day-head{padding:.5rem .7rem;font-size:.7rem;font-weight:700;text-transform:uppercase;
+letter-spacing:.08em;text-align:center;border-bottom:1px solid var(--border)}
+.day-head.today{background:var(--accent);color:#fff}
+.day-items{padding:.5rem;min-height:80px;display:flex;flex-direction:column;gap:.35rem}
+.cal-item{background:var(--surface2);border-radius:5px;padding:.35rem .5rem;cursor:pointer;transition:background .2s}
+.cal-item:hover{background:rgba(255,60,110,.15)}
+.cal-item-title{font-size:.68rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-item-time{font-size:.6rem;color:var(--muted)}
+.cal-empty{font-size:.68rem;color:var(--muted);text-align:center;padding:.5rem}
+
+/* ══ FAVORIS PAGE ══ */
+.fav-wrap{padding:2rem}
+.fav-wrap h1{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:.5rem}
+.fav-sub{color:var(--muted);font-size:.85rem;margin-bottom:2rem}
+.fav-empty{text-align:center;padding:4rem 1rem;color:var(--muted)}
+.fav-empty svg{width:64px;height:64px;opacity:.2;margin-bottom:1rem}
+.fav-empty p{font-size:.9rem}
+
+/* ══ LOADER ══ */
+.loader{display:flex;justify-content:center;align-items:center;height:180px;gap:6px}
+.dot{width:8px;height:8px;background:var(--accent);border-radius:50%;animation:bonce .8s ease infinite}
+.dot:nth-child(2){animation-delay:.15s}.dot:nth-child(3){animation-delay:.3s}
+@keyframes bonce{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* ══ TOAST ══ */
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:900;
+background:var(--surface2);border:1px solid var(--border2);color:var(--text);
+padding:.75rem 1.2rem;border-radius:10px;font-size:.83rem;font-weight:500;
+box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(80px);opacity:0;
+transition:all .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast span{margin-right:.4rem}
+
+/* ══ FOOTER ══ */
+footer{border-top:1px solid var(--border);padding:1.5rem 2rem;
+display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;
+color:var(--muted);font-size:.74rem;margin-top:4rem}
+.footer-logo{font-family:'Zen Dots',cursive;font-size:1.1rem;color:var(--text)}
+.footer-logo span{color:var(--accent)}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:680px){
+  .nav-tabs{gap:2px}.nav-tab{padding:.35rem .55rem;font-size:.72rem}
+  .topbar-search input{width:130px}.topbar-search input:focus{width:160px}
+  .fav-btn-top span{display:none}
+  .hero{height:auto;padding-bottom:2rem}.hero-content{padding:2rem 1rem 2rem}
+  .wrap{padding:0 1rem}
+  .days-row{grid-template-columns:repeat(2,1fr)}
+  .modal-body{flex-direction:column}
+  .modal-poster{width:80px}
+  .cal-wrap{padding:1rem}
+  .fav-wrap{padding:1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <div class="logo" onclick="showPage('home')">Ani<span>VF</span><sub>FR</sub></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')" id="tab-home">Accueil</button>
+    <button class="nav-tab" onclick="showPage('catalogue')" id="tab-catalogue">Catalogue</button>
+    <button class="nav-tab" onclick="showPage('calendar')" id="tab-calendar">📅 Calendrier</button>
+  </div>
+  <div class="topbar-search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="globalSearch" placeholder="Rechercher..." autocomplete="off">
+  </div>
+  <button class="fav-btn-top" onclick="showPage('favoris')">
+    ★ <span>Favoris</span> <span class="fav-count" id="favCount">0</span>
+  </button>
+</nav>
+
+<!-- ══════════ PAGE ACCUEIL ══════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-img">
+      <img id="heroBgImg" src="" alt="">
+    </div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <span class="hero-badge">🔥 Nouveau</span>
+        <span class="hero-tag" id="heroGenre">Action · Aventure</span>
+      </div>
+      <h1 class="hero-title" id="heroTitle">Ton anime<br>en <em>VF</em></h1>
+      <p class="hero-desc" id="heroDesc">Découvre des centaines d'animés disponibles en version française. Recherche, explore et trouve où les regarder légalement.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-accent" id="heroWatch">
+          <svg width="13" height="13" fill="white" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+          Voir les détails
+        </button>
+        <button class="btn btn-outline" onclick="showPage('catalogue')">Explorer le catalogue</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <!-- TOP SEMAINE -->
+    <section class="section">
+      <div class="section-head">
+        <div class="section-title"><span class="dot"></span> Top de la semaine <span class="jp">今週のトップ</span></div>
+        <button class="see-all" onclick="showPage('catalogue')">Voir tout →</button>
+      </div>
+      <div class="scroll-row" id="topWeek">
+        <div class="loader"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      </div>
+    </section>
+
+    <!-- DERNIERS AJOUTS -->
+    <section class="section">
+      <div class="section-head">
+        <div class="section-title"><span class="dot"></span> Derniers ajouts <span class="jp">最新</span></div>
+        <button class="see-all" onclick="showPage('catalogue')">Voir tout →</button>
+      </div>
+      <div class="scroll-row" id="latestRow">
+        <div class="loader"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      </div>
+    </section>
+
+    <!-- RECOMMANDÉS -->
+    <section class="section" style="padding-bottom:3rem">
+      <div class="section-head">
+        <div class="section-title"><span class="dot"></span> Recommandés pour toi <span class="jp">おすすめ</span></div>
+      </div>
+      <div class="anime-grid" id="homeGrid">
+        <div class="loader" style="grid-column:1/-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ══════════ PAGE CATALOGUE ══════════ -->
+<div class="page" id="page-catalogue">
+  <div class="wrap" style="padding-top:2rem;padding-bottom:4rem">
+    <h1 style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:1.2rem">
+      Catalogue VF <span style="font-family:'Noto Sans JP',sans-serif;font-size:.8rem;font-weight:300;color:var(--muted);margin-left:.5rem">カタログ</span>
+    </h1>
+
+    <!-- FILTRES -->
+    <div class="filter-bar" id="genreFilters">
+      <button class="fbtn active" data-genre="" data-label="Tout">Tout</button>
+      <button class="fbtn" data-genre="1" data-label="Action">⚔️ Action</button>
+      <button class="fbtn" data-genre="2" data-label="Aventure">🗺️ Aventure</button>
+      <button class="fbtn" data-genre="4" data-label="Comédie">😂 Comédie</button>
+      <button class="fbtn" data-genre="8" data-label="Drame">🎭 Drame</button>
+      <button class="fbtn" data-genre="10" data-label="Fantasy">🧙 Fantasy</button>
+      <button class="fbtn" data-genre="7" data-label="Mystère">🔍 Mystère</button>
+      <button class="fbtn" data-genre="14" data-label="Horreur">👻 Horreur</button>
+      <button class="fbtn" data-genre="22" data-label="Romance">💕 Romance</button>
+      <button class="fbtn" data-genre="24" data-label="Sci-Fi">🚀 Sci-Fi</button>
+      <button class="fbtn" data-genre="37" data-label="Surnaturel">✨ Surnaturel</button>
+      <button class="fbtn" data-genre="36" data-label="Slice of Life">🌸 Slice of Life</button>
+    </div>
+
+    <!-- SORT -->
+    <div class="sort-bar">
+      <label>Trier par :</label>
+      <select class="sort-select" id="sortSelect">
+        <option value="score">Score</option>
+        <option value="popularity">Popularité</option>
+        <option value="rank">Classement</option>
+        <option value="start_date">Date de sortie</option>
+      </select>
+      <label>Type :</label>
+      <select class="sort-select" id="typeSelect">
+        <option value="tv">Série TV</option>
+        <option value="movie">Film</option>
+        <option value="ova">OVA</option>
+        <option value="">Tous</option>
+      </select>
+    </div>
+
+    <div class="anime-grid" id="catalogGrid">
+      <div class="loader" style="grid-column:1/-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:2rem;gap:.75rem" id="pagination">
+      <button class="btn btn-outline" id="prevPage" style="display:none" onclick="changePage(-1)">← Précédent</button>
+      <span id="pageInfo" style="color:var(--muted);font-size:.82rem;align-self:center"></span>
+      <button class="btn btn-outline" id="nextPage" onclick="changePage(1)">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE FAVORIS ══════════ -->
+<div class="page" id="page-favoris">
+  <div class="fav-wrap">
+    <h1>Mes Favoris ★</h1>
+    <p class="fav-sub">Retrouve ici tous les animés que tu as mis en favoris.</p>
+    <div id="favGrid" class="anime-grid">
+      <div class="fav-empty" style="grid-column:1/-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
+        <p>Aucun favori pour l'instant.<br>Clique sur ★ sur une carte pour en ajouter !</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE CALENDRIER ══════════ -->
+<div class="page" id="page-calendar">
+  <div class="cal-wrap">
+    <div class="cal-head">
+      <div>
+        <h1>📅 Calendrier des sorties</h1>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:.3rem">Animés en cours de diffusion cette semaine</p>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="loadCalendar()">🔄 Actualiser</button>
+    </div>
+    <div class="days-row" id="calDays">
+      <div class="loader" style="grid-column:1/-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>
+    <section class="section">
+      <div class="section-head">
+        <div class="section-title"><span class="dot"></span> En cours de diffusion <span class="jp">放送中</span></div>
+      </div>
+      <div class="anime-grid" id="airingGrid">
+        <div class="loader" style="grid-column:1/-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ══════════ MODAL ══════════ -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <button class="modal-x" id="modalX">✕</button>
+    <div class="modal-hero">
+      <img id="mHeroImg" src="" alt="">
+      <div class="modal-hero-title" id="mTitle"></div>
+      <div class="modal-hero-jp" id="mJp"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-poster"><img id="mPoster" src="" alt=""></div>
+      <div class="modal-info">
+        <div class="modal-tags" id="mTags"></div>
+        <div class="modal-stats" id="mStats"></div>
+        <p class="modal-synopsis" id="mSynopsis"></p>
+
+        <div class="modal-platforms">
+          <h4>📺 Regarder en VF légalement</h4>
+          <div class="platform-links" id="mPlatforms"></div>
+        </div>
+
+        <div class="modal-player">
+          <h4>▶ Aperçu / Trailer</h4>
+          <div class="player-wrap" id="mPlayer">
+            <div class="player-placeholder" id="mPlayerPlaceholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1"><circle cx="12" cy="12" r="10"/><polygon points="10,8 16,12 10,16" fill="white" stroke="none"/></svg>
+              <p>Aucun trailer disponible pour cet animé.</p>
+              <button class="search-yt-btn" id="mYtSearch">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Chercher sur YouTube
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-fav-row">
+          <button class="btn btn-outline btn-sm" id="mFavBtn" onclick="toggleFavFromModal()">★ Ajouter aux favoris</button>
+          <span style="font-size:.75rem;color:var(--muted)" id="mFavStatus"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Ani<span>VF</span></div>
+  <span>Données : <a href="https://jikan.moe" style="color:var(--accent);text-decoration:none">Jikan / MyAnimeList</a> — Plateforme de découverte uniquement</span>
+  <span style="color:var(--muted)">Regarder légalement sur Crunchyroll · ADN · Netflix</span>
+</footer>
+
+<script>
+/* ═══════════════════════════════════
+   STATE
+═══════════════════════════════════ */
+const API = 'https://api.jikan.moe/v4';
+let currentPage = 1;
+let currentGenre = '';
+let currentSort = 'score';
+let currentType = 'tv';
+let currentSearch = '';
+let currentAnime = null;
+let favorites = JSON.parse(localStorage.getItem('anivf_favorites') || '[]');
+let searchDebounce;
+let calendarLoaded = false;
+
+/* ═══════════════════════════════════
+   UTILS — API avec retry & rate limit
+═══════════════════════════════════ */
+// Queue pour ne jamais dépasser 1 req/sec sur Jikan (rate limit = 3/sec, on reste prudent)
+let lastReqTime = 0;
+const MIN_GAP = 1100; // ms entre chaque requête
+
+async function apiFetch(url, retries = 3) {
+  // Respecter le délai minimum entre requêtes
+  const now = Date.now();
+  const wait = Math.max(0, lastReqTime + MIN_GAP - now);
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  lastReqTime = Date.now();
+
+  for (let attempt = 0; attempt < retries; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (res.status === 429) {
+        // Rate limited — attendre plus longtemps
+        const delay = (attempt + 1) * 2000;
+        await new Promise(r => setTimeout(r, delay));
+        continue;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      if (attempt < retries - 1) {
+        await new Promise(r => setTimeout(r, (attempt + 1) * 1500));
+      } else {
+        throw err;
+      }
+    }
+  }
+}
+
+function showToast(icon, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function loader() {
+  return '<div class="loader"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+}
+
+function isFav(id) { return favorites.some(f => f.mal_id === id); }
+
+function saveFavs() {
+  localStorage.setItem('anivf_favorites', JSON.stringify(favorites));
+  updateFavCount();
+}
+
+function updateFavCount() {
+  document.getElementById('favCount').textContent = favorites.length;
+}
+
+/* ═══════════════════════════════════
+   PAGES
+═══════════════════════════════════ */
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const tab = document.getElementById('tab-' + name);
+  if (tab) tab.classList.add('active');
+  window.scrollTo(0, 0);
+  if (name === 'favoris') renderFavoris();
+  if (name === 'calendar' && !calendarLoaded) { loadCalendar(); calendarLoaded = true; }
+}
+
+/* ═══════════════════════════════════
+   CARD BUILDERS
+═══════════════════════════════════ */
+function buildACard(anime, delay = 0) {
+  const el = document.createElement('div');
+  el.className = 'a-card';
+  el.style.animationDelay = delay + 'ms';
+  const img = anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url || '';
+  const score = anime.score ? `⭐ ${anime.score}` : '';
+  const eps = anime.episodes ? `${anime.episodes} ép` : '?';
+  const year = anime.year || anime.aired?.prop?.from?.year || '';
+  const fav = isFav(anime.mal_id);
+
+  el.innerHTML = `
+    <div class="a-card-img">
+      <img src="${img}" alt="${anime.title}" loading="lazy">
+      ${score ? `<span class="a-score">${score}</span>` : ''}
+      <span class="a-vf">VF</span>
+      <div class="a-card-overlay">
+        <div class="a-play"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      </div>
+    </div>
+    <button class="a-fav-star ${fav ? 'active' : ''}" title="Favoris" data-id="${anime.mal_id}">★</button>
+    <div class="a-card-body">
+      <div class="a-title">${anime.title_french || anime.title}</div>
+      <div class="a-meta"><span>${eps}</span>${year ? `<span>${year}</span>` : ''}</div>
+    </div>`;
+
+  el.addEventListener('click', e => {
+    if (e.target.closest('.a-fav-star')) return;
+    openModal(anime);
+  });
+  el.querySelector('.a-fav-star').addEventListener('click', e => {
+    e.stopPropagation();
+    toggleFav(anime, e.currentTarget);
+  });
+  return el;
+}
+
+function buildSCard(anime) {
+  const el = document.createElement('div');
+  el.className = 's-card';
+  const img = anime.images?.jpg?.image_url || '';
+  const score = anime.score || '';
+  el.innerHTML = `
+    <span class="s-card-badge">VF</span>
+    <img src="${img}" alt="${anime.title}" loading="lazy">
+    <div class="s-card-body">
+      <div class="s-card-title">${anime.title_french || anime.title}</div>
+      ${score ? `<div class="s-card-score">⭐ ${score}</div>` : ''}
+    </div>`;
+  el.addEventListener('click', () => openModal(anime));
+  return el;
+}
+
+/* ═══════════════════════════════════
+   HERO
+═══════════════════════════════════ */
+async function loadHero() {
+  try {
+    const data = await apiFetch(`${API}/top/anime?limit=5&type=tv`);
+    const anime = data.data?.[0];
+    if (!anime) return;
+    const bg = anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url || '';
+    document.getElementById('heroBgImg').src = bg;
+    document.getElementById('heroTitle').innerHTML = (anime.title_french || anime.title).replace(' ', '<br>') + '<br><em>en VF</em>';
+    document.getElementById('heroDesc').textContent = (anime.synopsis || '').slice(0, 140).replace('[Written by MAL Rewrite]', '') + '…';
+    document.getElementById('heroGenre').textContent = (anime.genres || []).slice(0, 3).map(g => g.name).join(' · ');
+    document.getElementById('heroWatch').onclick = () => openModal(anime);
+  } catch {}
+}
+
+/* ═══════════════════════════════════
+   HOME ROWS
+═══════════════════════════════════ */
+async function loadTopWeek() {
+  const row = document.getElementById('topWeek');
+  try {
+    const data = await apiFetch(`${API}/top/anime?limit=16&type=tv`);
+    row.innerHTML = '';
+    data.data.forEach(a => row.appendChild(buildSCard(a)));
+  } catch { row.innerHTML = '<p style="color:var(--muted);padding:.5rem;font-size:.8rem">Chargement... <button onclick="initHome()" style="margin-left:8px;background:var(--accent);border:none;color:#fff;padding:3px 10px;border-radius:5px;cursor:pointer;font-size:.75rem">↺ Réessayer</button></p>'; }
+}
+
+async function loadLatest() {
+  const row = document.getElementById('latestRow');
+  try {
+    const data = await apiFetch(`${API}/anime?order_by=start_date&sort=desc&type=tv&limit=16&sfw=true`);
+    row.innerHTML = '';
+    data.data.forEach(a => row.appendChild(buildSCard(a)));
+  } catch { row.innerHTML = '<p style="color:var(--muted);padding:.5rem;font-size:.8rem">Chargement... <button onclick="initHome()" style="margin-left:8px;background:var(--accent);border:none;color:#fff;padding:3px 10px;border-radius:5px;cursor:pointer;font-size:.75rem">↺ Réessayer</button></p>'; }
+}
+
+async function loadHomeGrid() {
+  const grid = document.getElementById('homeGrid');
+  try {
+    const data = await apiFetch(`${API}/top/anime?page=2&limit=12&type=tv`);
+    grid.innerHTML = '';
+    data.data.forEach((a, i) => grid.appendChild(buildACard(a, i * 35)));
+  } catch { grid.innerHTML = `<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:2rem">Chargement... <button onclick="initHome()" style="margin-left:8px;background:var(--accent);border:none;color:#fff;padding:3px 10px;border-radius:5px;cursor:pointer;font-size:.75rem">↺ Réessayer</button></p>`; }
+}
+
+/* ═══════════════════════════════════
+   CATALOGUE
+═══════════════════════════════════ */
+async function loadCatalog(page = 1) {
+  currentPage = page;
+  const grid = document.getElementById('catalogGrid');
+  grid.innerHTML = `<div class="loader" style="grid-column:1/-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+
+  let url;
+  if (currentSearch) {
+    url = `${API}/anime?q=${encodeURIComponent(currentSearch)}&page=${page}&limit=24&sfw=true`;
+    if (currentType) url += `&type=${currentType}`;
+  } else if (currentGenre) {
+    url = `${API}/anime?genres=${currentGenre}&page=${page}&limit=24&sfw=true&order_by=${currentSort}&sort=desc`;
+    if (currentType) url += `&type=${currentType}`;
+  } else {
+    url = `${API}/top/anime?page=${page}&limit=24`;
+    if (currentType) url += `&type=${currentType}`;
+  }
+
+  try {
+    const data = await apiFetch(url);
+    grid.innerHTML = '';
+    if (!data.data?.length) {
+      grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:3rem">Aucun résultat.</p>';
+      return;
+    }
+    data.data.forEach((a, i) => grid.appendChild(buildACard(a, i * 30)));
+
+    // pagination
+    const total = data.pagination?.last_visible_page || 1;
+    document.getElementById('pageInfo').textContent = `Page ${page} / ${total}`;
+    document.getElementById('prevPage').style.display = page > 1 ? 'inline-flex' : 'none';
+    document.getElementById('nextPage').style.display = page < total ? 'inline-flex' : 'none';
+  } catch {
+    grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:3rem">L'API charge... <button onclick="loadCatalog(currentPage)" style="margin-left:8px;background:var(--accent);border:none;color:#fff;padding:4px 12px;border-radius:5px;cursor:pointer;font-size:.78rem">↺ Réessayer</button></p>';
+  }
+}
+
+function changePage(dir) {
+  loadCatalog(currentPage + dir);
+  document.querySelector('#page-catalogue').scrollTo(0, 0);
+  window.scrollTo(0, 0);
+}
+
+// GENRE FILTERS
+document.getElementById('genreFilters').addEventListener('click', e => {
+  const btn = e.target.closest('.fbtn');
+  if (!btn) return;
+  document.querySelectorAll('#genreFilters .fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentGenre = btn.dataset.genre;
+  currentSearch = '';
+  document.getElementById('globalSearch').value = '';
+  loadCatalog(1);
+});
+
+// SORT
+document.getElementById('sortSelect').addEventListener('change', e => { currentSort = e.target.value; loadCatalog(1); });
+document.getElementById('typeSelect').addEventListener('change', e => { currentType = e.target.value; loadCatalog(1); });
+
+/* ═══════════════════════════════════
+   SEARCH
+═══════════════════════════════════ */
+document.getElementById('globalSearch').addEventListener('input', e => {
+  clearTimeout(searchDebounce);
+  const q = e.target.value.trim();
+  searchDebounce = setTimeout(() => {
+    currentSearch = q;
+    if (q.length === 0) {
+      loadCatalog(1);
+    } else if (q.length >= 2) {
+      showPage('catalogue');
+      loadCatalog(1);
+    }
+  }, 500);
+});
+
+/* ═══════════════════════════════════
+   CALENDRIER
+═══════════════════════════════════ */
+const DAYS_FR = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+const DAYS_API = ['sundays', 'mondays', 'tuesdays', 'wednesdays', 'thursdays', 'fridays', 'saturdays'];
+
+async function loadCalendar() {
+  const daysRow = document.getElementById('calDays');
+  const airingGrid = document.getElementById('airingGrid');
+  daysRow.innerHTML = `<div class="loader" style="grid-column:1/-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  airingGrid.innerHTML = `<div class="loader" style="grid-column:1/-1"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+
+  const todayIdx = new Date().getDay();
+
+  try {
+    const data = await apiFetch(`${API}/schedules?limit=50`);
+    const all = data.data || [];
+
+    // group by broadcast day
+    const byDay = {};
+    DAYS_API.forEach(d => byDay[d] = []);
+    all.forEach(anime => {
+      const bd = (anime.broadcast?.day || '').toLowerCase();
+      const key = DAYS_API.find(d => bd.startsWith(d.slice(0, -1)));
+      if (key) byDay[key].push(anime);
+    });
+
+    // render day columns
+    daysRow.innerHTML = '';
+    DAYS_API.forEach((dayKey, idx) => {
+      const col = document.createElement('div');
+      col.className = 'day-col';
+      const isToday = idx === todayIdx;
+      col.innerHTML = `<div class="day-head ${isToday ? 'today' : ''}">${DAYS_FR[idx]}</div><div class="day-items" id="day-${idx}"></div>`;
+      daysRow.appendChild(col);
+      const container = col.querySelector(`#day-${idx}`);
+      const items = byDay[dayKey].slice(0, 5);
+      if (!items.length) {
+        container.innerHTML = '<div class="cal-empty">—</div>';
+      } else {
+        items.forEach(a => {
+          const el = document.createElement('div');
+          el.className = 'cal-item';
+          el.innerHTML = `<div class="cal-item-title">${a.title_french || a.title}</div><div class="cal-item-time">${a.broadcast?.time || '??:??'} JST</div>`;
+          el.onclick = () => openModal(a);
+          container.appendChild(el);
+        });
+      }
+    });
+
+    // airing grid
+    airingGrid.innerHTML = '';
+    all.slice(0, 20).forEach((a, i) => airingGrid.appendChild(buildACard(a, i * 30)));
+  } catch {
+    daysRow.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:2rem">Chargement du calendrier... <button onclick="loadCalendar()" style="margin-left:8px;background:var(--accent);border:none;color:#fff;padding:4px 12px;border-radius:5px;cursor:pointer;font-size:.78rem">↺ Réessayer</button></p>';
+    airingGrid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:2rem">Erreur calendrier</p>';
+  }
+}
+
+/* ═══════════════════════════════════
+   FAVORIS
+═══════════════════════════════════ */
+function toggleFav(anime, btn) {
+  if (isFav(anime.mal_id)) {
+    favorites = favorites.filter(f => f.mal_id !== anime.mal_id);
+    btn.classList.remove('active');
+    showToast('💔', `"${anime.title_french || anime.title}" retiré des favoris`);
+  } else {
+    favorites.push(anime);
+    btn.classList.add('active');
+    showToast('⭐', `"${anime.title_french || anime.title}" ajouté aux favoris !`);
+  }
+  saveFavs();
+  if (currentAnime?.mal_id === anime.mal_id) updateModalFavBtn();
+}
+
+function toggleFavFromModal() {
+  if (!currentAnime) return;
+  const stars = document.querySelectorAll(`.a-fav-star[data-id="${currentAnime.mal_id}"]`);
+  if (isFav(currentAnime.mal_id)) {
+    favorites = favorites.filter(f => f.mal_id !== currentAnime.mal_id);
+    stars.forEach(s => s.classList.remove('active'));
+    showToast('💔', 'Retiré des favoris');
+  } else {
+    favorites.push(currentAnime);
+    stars.forEach(s => s.classList.add('active'));
+    showToast('⭐', 'Ajouté aux favoris !');
+  }
+  saveFavs();
+  updateModalFavBtn();
+  renderFavoris();
+}
+
+function updateModalFavBtn() {
+  if (!currentAnime) return;
+  const btn = document.getElementById('mFavBtn');
+  const st = document.getElementById('mFavStatus');
+  if (isFav(currentAnime.mal_id)) {
+    btn.textContent = '★ Dans mes favoris';
+    btn.style.color = 'var(--gold)';
+    btn.style.borderColor = 'var(--gold)';
+    st.textContent = '✓ Enregistré';
+  } else {
+    btn.textContent = '★ Ajouter aux favoris';
+    btn.style.color = '';
+    btn.style.borderColor = '';
+    st.textContent = '';
+  }
+}
+
+function renderFavoris() {
+  const grid = document.getElementById('favGrid');
+  if (!favorites.length) {
+    grid.innerHTML = `<div class="fav-empty" style="grid-column:1/-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
+      <p>Aucun favori pour l'instant.<br>Clique sur ★ sur une carte pour en ajouter !</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = '';
+  favorites.forEach((a, i) => grid.appendChild(buildACard(a, i * 30)));
+}
+
+/* ═══════════════════════════════════
+   MODAL
+═══════════════════════════════════ */
+function platformLinks(anime) {
+  const title = encodeURIComponent(anime.title_french || anime.title);
+  const en = encodeURIComponent(anime.title);
+  return [
+    { label: '🟠 Crunchyroll', cls: 'plt-crunchyroll', url: `https://www.crunchyroll.com/fr/search?q=${en}` },
+    { label: '🔴 ADN', cls: 'plt-adn', url: `https://animationdigitalnetwork.fr/recherche?q=${title}` },
+    { label: '🎬 Netflix', cls: 'plt-netflix', url: `https://www.netflix.com/search?q=${title}` },
+    { label: '▶ YouTube VF', cls: 'plt-yt', url: `https://www.youtube.com/results?search_query=${title}+VF+anime` },
+  ];
+}
+
+async function openModal(anime) {
+  currentAnime = anime;
+  const img = anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url || '';
+  document.getElementById('mHeroImg').src = img;
+  document.getElementById('mPoster').src = img;
+  document.getElementById('mTitle').textContent = anime.title_french || anime.title;
+  document.getElementById('mJp').textContent = anime.title_japanese || '';
+
+  // tags
+  const tags = document.getElementById('mTags');
+  tags.innerHTML = (anime.genres || []).slice(0, 5).map(g => `<span class="tag">${g.name}</span>`).join('');
+  if (anime.rating) tags.innerHTML += `<span class="tag tag-blue">${anime.rating}</span>`;
+  if (anime.status) tags.innerHTML += `<span class="tag">${anime.status === 'Finished Airing' ? '✓ Terminé' : '📡 En cours'}</span>`;
+
+  // stats
+  const stats = document.getElementById('mStats');
+  stats.innerHTML = '';
+  const addS = (v, l) => { if (!v) return; stats.innerHTML += `<div class="stat"><div class="stat-v">${v}</div><div class="stat-l">${l}</div></div>`; };
+  addS(anime.score ? `${anime.score}` : null, 'Score /10');
+  addS(anime.episodes, 'Épisodes');
+  addS(anime.year || anime.aired?.prop?.from?.year, 'Année');
+  addS(anime.rank ? `#${anime.rank}` : null, 'Rang MAL');
+  addS(anime.members ? (anime.members > 999 ? `${(anime.members/1000).toFixed(0)}k` : anime.members) : null, 'Membres');
+
+  // synopsis
+  document.getElementById('mSynopsis').textContent = (anime.synopsis || 'Synopsis non disponible.').replace('[Written by MAL Rewrite]', '').trim();
+
+  // platforms
+  const plt = document.getElementById('mPlatforms');
+  plt.innerHTML = platformLinks(anime).map(p =>
+    `<a href="${p.url}" target="_blank" rel="noopener" class="plt-btn ${p.cls}">${p.label}</a>`
+  ).join('');
+
+  // player / trailer
+  const playerWrap = document.getElementById('mPlayer');
+  const placeholder = document.getElementById('mPlayerPlaceholder');
+  document.getElementById('mYtSearch').onclick = () => {
+    const title = encodeURIComponent((anime.title_french || anime.title) + ' VF anime');
+    window.open(`https://www.youtube.com/results?search_query=${title}`, '_blank');
+  };
+
+  // Try to get trailer from full anime data
+  placeholder.style.display = 'flex';
+  const existingIframe = playerWrap.querySelector('iframe');
+  if (existingIframe) existingIframe.remove();
+
+  try {
+    const full = await apiFetch(`${API}/anime/${anime.mal_id}`);
+    const trailer = full.data?.trailer?.youtube_id;
+    if (trailer) {
+      placeholder.style.display = 'none';
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube.com/embed/${trailer}?rel=0`;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      playerWrap.appendChild(iframe);
+    }
+  } catch {}
+
+  updateModalFavBtn();
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  // stop video
+  const iframe = document.querySelector('#mPlayer iframe');
+  if (iframe) iframe.src = iframe.src;
+}
+
+document.getElementById('modalX').addEventListener('click', closeModal);
+document.getElementById('overlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ═══════════════════════════════════
+   INIT — séquencé pour éviter le rate limit
+═══════════════════════════════════ */
+updateFavCount();
+
+async function initHome() {
+  try { await loadHero(); } catch {}
+  try { await loadTopWeek(); } catch {}
+  try { await loadLatest(); } catch {}
+  try { await loadHomeGrid(); } catch {}
+}
+
+initHome();
+</script>
+</body>
+</html>
